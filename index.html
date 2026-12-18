@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrindX</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0;background:#0E1116;color:#F2F4F7;font-family:Inter,sans-serif}
+h1,h2,h3,.logo,.big{font-family:'Space Grotesk',sans-serif}
+button,input,select{font:inherit;box-sizing:border-box;border-radius:12px;border:1px solid #262C36;background:#171B22;color:#F2F4F7;padding:12px 16px}
+button{cursor:pointer}.go{background:#C6F432;color:#0E1116;border:0;font-weight:600}
+[hidden]{display:none!important}
+#app{display:flex;min-height:100vh}
+nav{width:220px;box-sizing:border-box;padding:24px 16px;border-right:1px solid #262C36;display:flex;flex-direction:column;gap:6px}
+nav button{background:none;border:0;text-align:left;color:#B4BDC9;white-space:nowrap}
+nav button.on{background:#C6F432;color:#0E1116;font-weight:600}
+.logo{font-size:26px;font-weight:700;padding:0 12px 20px}.logo span,.lime{color:#C6F432}
+main{flex:1;min-width:0;padding:32px}
+.card{background:#171B22;border:1px solid #262C36;border-radius:14px;padding:20px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.muted{color:#9AA4B2;font-size:13px}.big{font-size:38px;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:8px;padding:12px;border-radius:10px;background:#1E242D;margin-bottom:8px}
+.row.first{background:#242B1A;border:1px solid #C6F432}
+svg{width:100%;height:auto;fill:#9AA4B2;font-size:12px}
+form{display:flex;flex-direction:column;gap:10px;max-width:420px}
+#rooms{display:flex;gap:8px;flex-wrap:wrap}
+#msgs{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.msg{background:#171B22;border-radius:14px;padding:14px 16px;align-self:flex-start;max-width:420px;overflow-wrap:anywhere}
+.msg.mine{background:#C6F432;color:#0E1116;align-self:flex-end}.msg img{max-width:100%;border-radius:10px}
+.send{display:flex;gap:10px}.send input[type=text]{flex:1;min-width:0}
+#login{max-width:360px;margin:20vh auto;text-align:center}
+@media(max-width:720px){#app{display:block}nav{width:auto;flex-direction:row;overflow:auto;padding:8px;border:0}.logo{padding:6px;font-size:20px}main{padding:16px}.stats,.two{grid-template-columns:1fr}}
+button,.row,.card{transition:.2s}button:hover{filter:brightness(1.2)}
+.card{box-shadow:0 8px 24px #0004}main>div{animation:in .25s}@keyframes in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row{align-items:center;flex-wrap:wrap}.row button{padding:6px 10px}.dot{color:#3ddc84}
+
+body:before{content:'';position:fixed;inset:-20%;background:radial-gradient(500px 400px at 15% 10%,#C6F43214,transparent),radial-gradient(500px 400px at 85% 90%,#5B8CFF14,transparent);animation:drift 14s ease-in-out infinite alternate;z-index:-1}
+@keyframes drift{to{transform:translate(40px,30px)}}
+.card:hover{transform:translateY(-2px);border-color:#3A4558}
+svg rect.g{transform-box:fill-box;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{transform:scaleY(0)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#C6F432;color:#0E1116;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;animation:in .25s}
+.cf{position:fixed;bottom:40%;width:9px;height:9px;border-radius:2px;z-index:9;animation:pop 1.3s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.ringcard{display:flex;align-items:center;gap:20px}.ringcard svg{width:120px;height:120px;flex:none}.ring{fill:none;stroke-width:10}
+#arc{stroke:#C6F432;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.fire{display:inline-block;animation:flick 1.6s ease-in-out infinite}@keyframes flick{50%{transform:scale(1.15)}}
+.go:active,button:active{transform:scale(.97)}
+
+.bar{height:8px;background:#262C36;border-radius:8px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:#C6F432;transition:width .8s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.tile{background:#1E242D;border:1px solid #262C36;border-radius:12px;padding:12px;text-align:center;font-size:13px}.tile.on{border-color:#C6F432}.tile.off{opacity:.4}
+.flex{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.avatar{width:72px;height:72px;border-radius:50%;border:4px solid;display:grid;place-items:center;font:700 28px 'Space Grotesk';background:#1E242D}
+.warn{border-color:#7a2630;background:#2a1519}.chip{display:flex;gap:8px;align-items:center;padding:8px 12px;margin-bottom:8px;background:#1E242D;border-radius:12px;font-size:13px}input[type=checkbox]{width:auto}
+</style>
+</head>
+<body>
+<div id="login"><div class="logo">Grind<span>X</span></div><button class="go" id="google">Continue with Google</button></div>
+<div id="app" hidden>
+<nav><div class="logo">Grind<span>X</span></div><div class="chip" id="chip"></div>
+<button data-p="dash" class="on">Dashboard</button><button data-p="leader">Leaderboard</button><button data-p="log">Log study</button><button data-p="chat">Group chat</button><button data-p="friends">Friends</button><button data-p="rewards">Rewards</button><button data-p="missions">Missions</button><button data-p="profile">Profile</button></nav>
+<main>
+<div id="dash"><h1 id="hello"></h1><div class="card ringcard"><svg id="ringsvg" viewBox="0 0 120 120" width="120" height="120"><circle class="ring" cx="60" cy="60" r="50" stroke="#262C36"/><circle class="ring" id="arc" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/><text id="rt" x="60" y="66" text-anchor="middle" font-size="18" fill="#F2F4F7">0 h</text></svg><div><div class="muted">Today’s goal</div><div id="goalText"></div></div></div><button class="go" id="toLog">+ Log study session</button>
+<div id="pings"></div>
+<div class="stats"><div class="card"><div class="muted">Study hours (this week)</div><div class="big" id="sh"></div></div><div class="card"><div class="muted">Questions solved (this week)</div><div class="big" id="sq"></div></div><div class="card"><div class="muted">Day streak</div><div class="big lime"><span class="fire">🔥</span> <span id="ss"></span></div></div></div>
+<div class="two"><section class="card"><h2>Hours studied this week</h2><svg id="bars" viewBox="0 0 500 200"></svg></section><section class="card"><h2>Leaderboard</h2><div id="top"></div></section></div>
+<section class="card"><h2>Last week’s report card</h2><div id="report"></div></section>
+<section class="card"><h2>Level and badges</h2><div id="badges"></div></section>
+<section class="card"><h2>This month by subject</h2><div id="subjects"></div></section>
+<section class="card"><h2>Study calendar</h2><svg id="heat" viewBox="0 0 364 98"></svg></section></div>
+<div id="leader" hidden><h1>Leaderboard</h1><section class="card"><select id="range"><option value="today">Today</option><option value="week" selected>This week</option><option value="month">This month</option><option value="up">Most improved</option><option value="wxp">XP this week</option><option value="mxp">XP this month</option><option value="season">Season XP (rank)</option><option value="life">Lifetime XP (rank)</option></select> <input id="lbq" placeholder="Search friends" oninput="ranking()"><p></p><div id="week"></div></section><section class="card"><h2>Progress: last 14 days</h2><svg id="lines" viewBox="0 0 500 220"></svg><div id="legend"></div></section></div>
+<div id="log" hidden><h1>Log study</h1><section class="card"><form onsubmit="return false">
+<select id="sub"><option>Physics</option><option>Chemistry</option><option>Maths</option></select>
+<input id="hrs" type="number" step="0.25" min="0" max="16" placeholder="Study hours"><input id="qs" type="number" min="0" placeholder="Questions solved"><input id="topic" placeholder="Topic done">
+<input id="mock" type="number" min="0" max="2" placeholder="Mock tests taken"><label class="muted"><input type="checkbox" id="rev"> I revised a chapter</label><button class="go" id="save">Save session</button><select id="mode"><option value="0">Stopwatch</option><option value="25">Pomodoro (25 min)</option></select><button type="button" id="timer">Start focus timer</button>
+<label class="muted">Daily goal (hours) <input id="goal" type="number" min="1" max="16"></label></form></section><section class="card"><h2>Today’s sessions</h2><div id="mine"></div></section></div>
+<div id="chat" hidden><div id="rooms"></div><h1 id="room"></h1><div id="msgs"></div><div class="send"><button id="attach" aria-label="Attach photo">+</button><input id="photo" type="file" accept="image/*" hidden><input id="text" type="text" placeholder="Share a doubt or solution..."><button class="go" id="send">Send</button></div></div>
+<div id="friends" hidden><h1>Friends</h1><section class="card"><h2>Challenges this week</h2><div id="duels"></div></section><section class="card" id="people"></section><button id="out">Logout</button></div>
+<div id="rewards" hidden><h1>Rewards Hub</h1><div id="rw"></div></div>
+<div id="missions" hidden><h1>Missions</h1><div id="ms"></div></div>
+<div id="profile" hidden><h1>Your Profile</h1><div id="pdyn"></div><section class="card"><h2>Edit profile</h2><form onsubmit="return false"><input id="pname" maxlength="24" placeholder="Display name"><label class="muted">Daily goal (hours)<input id="pgoal" type="number" min="1" max="16"></label><label class="muted">Protected rest day<select id="prest"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label><label class="muted">Break or exam mode until (no XP decay)<input id="pbreak" type="date"></label><label class="muted">Profile frame<select id="pframe"></select></label><button class="go" id="psave">Save profile</button></form></section></div>
+</main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore(), $=id=>document.getElementById(id);
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+const el=(tag,text,parent,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e};
+const svg=(tag,attrs,parent,text='')=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);e.textContent=text;parent.append(e)};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
+const fail=e=>toast(e.message);
+function confetti(){for(let i=0;i<28;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${50+(Math.random()-.5)*30}%;--x:${(Math.random()-.5)*480}px;--y:${-(120+Math.random()*260)}px;background:${COLORS[i%6]}`;document.body.append(d);setTimeout(()=>d.remove(),1400)}}
+const NAME=()=>((people.find(p=>p.id===me.uid)||{}).name)||me.displayName||'Student';
+const ROOMS=['Physics doubts','Maths solutions','Chemistry','Whole squad'], COLORS=['#C6F432','#5B8CFF','#FF8A65','#C77DFF','#4DD0E1','#FFD166'];
+let me, logs=[], people=[], msgs=[], room=ROOMS[0], start=0, tick;
+const since=()=>(new Date().getDay()+6)%7; // days since Monday
+const sum=(uid,from,key='hours',to=day())=>+logs.filter(l=>l.uid===uid&&l.date>=from&&l.date<=to).reduce((a,l)=>a+l[key],0).toFixed(2);
+
+$('google').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
+$('out').onclick=()=>auth.signOut().then(()=>location.reload());
+const show=p=>{['dash','leader','log','chat','friends','rewards','missions','profile'].forEach(x=>$(x).hidden=x!==p);document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.p===p?'on':'')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+$('toLog').onclick=()=>show('log');
+
+auth.onAuthStateChanged(async u=>{
+  if(!u)return; me=u;
+  try{const r=db.collection('users').doc(u.uid),o=(await r.get()).data()||{};await r.set({...o,name:o.name||u.displayName||'Student',studying:o.studying||0})}
+  catch(e){toast(e.message);return auth.signOut()}
+  $('login').hidden=true;$('app').hidden=false;
+  try{$('goal').value=localStorage.goal||6}catch(e){$('goal').value=6}
+  db.collection('users').onSnapshot(s=>{people=s.docs.map(d=>({...d.data(),id:d.id}));render();chat()},fail);
+  db.collection('logs').onSnapshot(s=>{logs=s.docs.map(d=>d.data());render()},fail);
+  db.collection('chat').orderBy('at','desc').limit(100).onSnapshot(s=>{msgs=s.docs.map(d=>d.data()).reverse();chat()},fail);
+  extras();
+});
+
+function board(id,from,limit){
+  const box=$(id);box.textContent='';
+  people.map(p=>[p,sum(p.id,from),sum(p.id,from,'questions')]).sort((a,b)=>b[1]-a[1]).slice(0,limit).forEach(([p,h,q],i)=>{
+    const r=el('div','',box,i?'row':'row first');
+    el('span',`${i+1}  ${p.name}${p.id===me.uid?' (you)':''}`,r);el('span',`${h} h, ${q} Q`,r);
+  });
+}
+function render(){
+  const monday=day(since()), hour=new Date().getHours();
+  $('hello').textContent=`Good ${hour<12?'morning':hour<17?'afternoon':'evening'}, ${NAME().split(' ')[0]}`;
+  const left=+((+$('goal').value)-sum(me.uid,day())).toFixed(2);
+  $('goalText').textContent=left>0?`Keep the streak alive. ${left} hours to today’s goal.`:'Today’s goal is done. Great work!';
+  $('sh').textContent=sum(me.uid,monday)+' h';$('sq').textContent=sum(me.uid,monday,'questions');
+  const dates=new Set(logs.filter(l=>l.uid===me.uid&&l.hours>0).map(l=>l.date));
+  let i=dates.has(day())?0:1,streak=0;while(dates.has(day(i++)))streak++;
+  $('ss').textContent=streak+' days';
+
+  const week=[0,1,2,3,4,5,6].map(n=>sum(me.uid,day(since()-n),'hours',day(since()-n))), max=Math.max(1,...week);
+  $('bars').textContent='';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach((d,n)=>{const h=week[n]/max*150;
+    svg('rect',{x:20+n*70,y:170-h,width:40,height:h,rx:6,fill:n===since()?'#C6F432':'#3A4558','class':window.drawn?'':'g'},$('bars'));
+    svg('text',{x:40+n*70,y:190,'text-anchor':'middle'},$('bars'),d)});
+  board('top',monday,4);ranking();
+
+  const days=[...Array(14)].map((_,n)=>day(13-n)), series=people.map(p=>days.map(d=>sum(p.id,days[0],'hours',d))), peak=Math.max(1,...series.flat());
+  $('lines').textContent='';$('legend').textContent='';
+  series.forEach((s,k)=>{const c=COLORS[k%6];
+    svg('polyline',{points:s.map((v,n)=>`${10+n*37},${200-v/peak*180}`).join(' '),fill:'none',stroke:c,'stroke-width':3},$('lines'));
+    el('span',`● ${people[k].name}: ${s[13]} h   `,$('legend')).style.color=c});
+
+  $('mine').textContent='';
+  logs.filter(l=>l.uid===me.uid&&l.date===day()).forEach(l=>el('div',`${l.subject}: ${l.topic||'-'} (${l.hours} h, ${l.questions} Q)`,$('mine'),'row'));
+  $('people').textContent='';
+  people.forEach(p=>{const r=el('div','',$('people'),'row');el('span',p.name,r);el('span',sum(p.id,day())+' h today',r)});
+}
+$('goal').onchange=()=>{try{localStorage.goal=$('goal').value}catch(e){}db.collection('users').doc(me.uid).update({goal:Math.min(16,Math.max(1,+$('goal').value||4))}).catch(fail);render()};
+
+let lastSave=0;const addLog=(hours,questions,topic,x={})=>{const before=sum(me.uid,day()),goal=+$('goal').value;return db.collection('logs').add({uid:me.uid,name:NAME(),date:day(),subject:$('sub').value,at:Date.now(),hours,questions,topic,...x}).then(()=>{toast('Saved ✓');lastSave=Date.now();if(before<goal&&before+hours>=goal)confetti()}).catch(fail)};
+$('save').onclick=()=>{
+  const h=+$('hrs').value||0,q=+$('qs').value||0;
+  if(h<0||h>16||q<0||(!h&&!q))return toast('Enter valid hours or questions');
+  addLog(h,q,$('topic').value,{mock:Math.min(2,Math.max(0,+$('mock').value||0)),rev:$('rev').checked});$('hrs').value=$('qs').value=$('topic').value=$('mock').value='';$('rev').checked=false;
+};
+function chat(){
+  $('room').textContent='# '+room;$('msgs').textContent='';
+  msgs.filter(m=>(m.room||ROOMS[3])===room).forEach(m=>{const c=el('div','',$('msgs'),m.uid===me.uid?'msg mine':'msg');
+    el('small',(people.find(p=>p.id===m.uid)||{}).name||m.name,c);el('div',m.text,c);
+    if(m.img&&m.img.startsWith('data:image/'))el('img','',c).src=m.img});
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+}
+ROOMS.forEach(r=>el('button','# '+r,$('rooms')).onclick=()=>{room=r;chat()});
+$('attach').onclick=()=>$('photo').click();
+$('photo').onchange=()=>$('attach').textContent=$('photo').files[0]?'✓':'+';
+const shrink=async f=>{const img=await createImageBitmap(f),k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.7)};
+$('send').onclick=async()=>{
+  const text=$('text').value.trim(),f=$('photo').files[0];if(!text&&!f)return;
+  $('send').disabled=true;
+  try{await db.collection('chat').add({uid:me.uid,name:NAME(),room,text,img:f?await shrink(f):'',at:Date.now()});$('text').value=$('photo').value='';$('attach').textContent='+'}catch(e){fail(e)}
+  $('send').disabled=false;
+};
+
+let duels=[];
+const setStudying=v=>db.collection('users').doc(me.uid).update({studying:v}).catch(fail);
+function stopTimer(){
+  const limit=+$('mode').value, mins=(Date.now()-start)/60000, h=Math.round(Math.min(limit||960,mins)/.6)/100;
+  clearInterval(tick);start=0;store('t0',null);$('timer').textContent='Start focus timer';$('mode').disabled=false;setStudying(0);
+  if(h>0)addLog(h,0,limit?'Pomodoro':'Focus timer');
+  if(limit&&mins>=limit)toast('Session done. Take a 5 minute break.');
+}
+const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage[k]=v}catch(e){}};
+const paint=()=>{const t=Math.floor((Date.now()-start)/1000),lim=$('mode').value*60,v=lim?Math.max(0,lim-t):t;
+  $('timer').textContent=`Stop and save (${Math.floor(v/60)}:${String(v%60).padStart(2,'0')})`;if(lim&&t>=lim)stopTimer()};
+function begin2(){$('mode').disabled=true;paint();tick=setInterval(paint,1000)}
+$('timer').onclick=()=>{
+  if(start)return stopTimer();
+  start=Date.now();store('t0',start);store('tm',$('mode').value);setStudying(start);begin2();
+};
+function resume(){try{const t=+localStorage.t0;if(t&&Date.now()-t<57600000){start=t;$('mode').value=localStorage.tm||'0';begin2()}else store('t0',null)}catch(e){}}
+
+function ranking(){
+  const r=$('range').value,m=since(),box=$('week'),f=$('lbq').value.toLowerCase(),mon=day(m),mo=day().slice(0,8)+'01',xp=(id,from)=>((X[id]||{}).hist||[]).filter(e=>e.d>=from).reduce((a,e)=>a+e.n,0);
+  const isXP=['wxp','mxp','season','life'].includes(r);box.textContent='';
+  const score=p=>r==='up'?+(sum(p.id,day(m))-sum(p.id,day(m+7),'hours',day(7))).toFixed(2):r==='wxp'?xp(p.id,mon):r==='mxp'?xp(p.id,mo):r==='season'?(X[p.id]||{}).season||0:r==='life'?(X[p.id]||{}).life||0:sum(p.id,r==='today'?day():r==='month'?mo:mon);
+  people.filter(p=>(p.name||'').toLowerCase().includes(f)).map(p=>[p,score(p)]).sort((a,b)=>b[1]-a[1]).forEach(([p,v],i)=>{
+    const row=el('div','',box,i?'row':'row first'),L=lvl((X[p.id]||{}).life||0),left=el('span','',row);left.style.cssText='display:flex;gap:10px;align-items:center';
+    el('b',i+1,left);badge(left,L,26);el('span',`${p.name}${p.id===me.uid?' (you)':''} · Lv ${L} ${rankOf(L)[0]}`,left);el('span',`${r==='up'&&v>0?'+':''}${v}${isXP?' XP':' h'}`,row)});
+}
+$('range').onchange=ranking;
+
+const send=(to,type)=>db.collection('pings').add({to,from:me.uid,name:NAME(),type,at:Date.now()}).then(()=>toast('Sent!')).catch(fail);
+const challenge=p=>{const stake=prompt('What is the stake?','Bragging rights');if(stake)db.collection('challenges').add({from:me.uid,to:p.id,stake,week:day(since())}).catch(fail)};
+function extras(){
+  resume();
+  db.collection('pings').where('to','==',me.uid).onSnapshot(s=>{$('pings').textContent='';
+    s.docs.map(d=>d.data()).filter(x=>Date.now()-x.at<864e5).forEach(x=>el('div',x.type==='nudge'?`👋 ${x.name} nudged you. Time to study!`:`🔥 ${x.name}: keep going!`,$('pings'),'row'))},fail);
+  db.collection('challenges').onSnapshot(s=>{duelsAll=s.docs.map(d=>d.data());duels=duelsAll.filter(d=>d.week===day(since()));render()},fail);
+  setInterval(render,60000);
+}
+
+function more(){
+  const mine=logs.filter(l=>l.uid===me.uid), month=day().slice(0,8)+'01', lastFrom=day(since()+7), lastTo=day(since()+1);
+  const bars=(id,list)=>{const t={Physics:0,Chemistry:0,Maths:0};list.forEach(l=>{if(l.subject in t)t[l.subject]+=l.hours});
+    if(id){$(id).textContent='';const max=Math.max(1,...Object.values(t));
+      for(const k in t){el('div',`${k}: ${+t[k].toFixed(2)} h`,$(id));const b=el('div','',$(id));b.style.cssText=`height:8px;border-radius:8px;background:#C6F432;width:${t[k]/max*100}%;margin:4px 0 12px`}}
+    return t};
+  bars('subjects',mine.filter(l=>l.date>=month));
+
+  const last=bars(null,mine.filter(l=>l.date>=lastFrom&&l.date<=lastTo)),hrs=sum(me.uid,lastFrom,'hours',lastTo);
+  const rank=1+people.filter(p=>sum(p.id,lastFrom,'hours',lastTo)>hrs).length;
+  $('report').textContent=hrs?`${hrs} hours, rank ${rank} of ${people.length}, best subject: ${Object.keys(last).sort((a,b)=>last[b]-last[a])[0]}`:'No study logged last week.';
+
+  const dates=[...new Set(mine.filter(l=>l.hours>0).map(l=>l.date))].sort();
+  let run=0,best=0,prev;dates.forEach(d=>{run=prev&&new Date(d)-new Date(prev)===864e5?run+1:1;best=Math.max(best,run);prev=d});
+  const hours=mine.reduce((a,l)=>a+l.hours,0),q=mine.reduce((a,l)=>a+l.questions,0);
+  const got=[[q>=100,'💯 100 questions'],[best>=7,'🔥 7-day streak'],[mine.some(l=>l.at&&(new Date(l.at).getHours()>=23||new Date(l.at).getHours()<4)),'🦉 Night Owl'],[hours>=50,'📚 50 hours']].filter(x=>x[0]).map(x=>x[1]);
+  $('badges').textContent=`Level ${1+Math.floor(hours/10)}. ${got.join(', ')||'No badges yet.'}`;
+
+  $('heat').textContent='';const first=125+since();
+  for(let n=0;n<=first;n++){const h=sum(me.uid,day(first-n),'hours',day(first-n));
+    svg('rect',{x:Math.floor(n/7)*14,y:n%7*14,width:12,height:12,rx:3,fill:!h?'#262C36':h<2?'#4d6118':h<4?'#86a822':'#C6F432'},$('heat'))}
+
+  $('people').textContent='';
+  people.forEach(p=>{const r=el('div','',$('people'),'row'),today=sum(p.id,day());
+    const n=el('span',p.name+' ',r);if(p.studying&&Date.now()-p.studying<108e5)el('span','● studying now',n,'dot');
+    el('span',today+' h today',r);
+    if(p.id!==me.uid){el('button',today?'🔥':'Nudge',r).onclick=()=>send(p.id,today?'fire':'nudge');el('button','Challenge',r).onclick=()=>challenge(p)}});
+  $('duels').textContent=duels.length?'':'No challenges yet. Start one below.';
+  const who=id=>(people.find(p=>p.id===id)||{}).name||'Someone';
+  duels.forEach(d=>el('div',`${who(d.from)} ${sum(d.from,d.week)} h vs ${who(d.to)} ${sum(d.to,d.week)} h (${d.stake})`,$('duels'),'row'));
+}
+function setNum(id,n,suf=''){const e=$(id),from=+e.dataset.v||0;e.dataset.v=n;
+  if(from===n||matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=n+suf;return}
+  const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/600);e.textContent=+(from+(n-from)*k).toFixed(1)+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+const base=render;render=()=>{base();more();
+  const mon=day(since()),goal=+$('goal').value||6,today=sum(me.uid,day());
+  setNum('sh',sum(me.uid,mon),' h');setNum('sq',sum(me.uid,mon,'questions'));
+  const st=parseInt($('ss').textContent)||0;setNum('ss',st,' days');
+  $('arc').style.strokeDashoffset=314*(1-Math.min(1,today/goal));$('rt').textContent=today+' h';
+  window.drawn=true};
+
+const SEASONS=['JEE Grind','Revision Warfare','Mock Test Marathon','Final Push'];
+const RANKS=[['Recruit',1,'#9AA4B2'],['Private',6,'#C9D1DB'],['Specialist',11,'#FFD166'],['Elite',21,'#4DD0E1'],['Commander',36,'#C6F432'],['Grandmaster',51,'#B388FF']];
+const FRAMES=[['None','#262C36',0],['Neon','#C6F432',1],['Gold','#FFD166',3],['Violet','#B388FF',6],['Red','#FF5A5F',10]];
+const GIFTS=['⚡ XP Boost','💍 Neon Ring','🏷️ Study Pro title','📖 Notebook badge','🛡️ Rank shield','✏️ Pen skin','🏔️ Mountain banner','🥷 Shadow avatar'];
+const lvl=x=>Math.floor(Math.sqrt(x/40))+1,need=L=>40*(L-1)*(L-1),rankOf=L=>RANKS.filter(r=>r[1]<=L).pop();
+const addDays=(k,n)=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')},dow=k=>new Date(k+'T00:00:00').getDay();
+let X={},duelsAll=[],prevXP=null,formInit=false;
+function badge(parent,L,size=40){
+  const i=RANKS.indexOf(rankOf(L)),c=RANKS[i][2],sv=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  sv.setAttribute('viewBox','0 0 48 48');sv.style.cssText=`width:${size}px;height:${size}px;flex:none`;parent.append(sv);
+  if(i>=3)svg('path',{d:'M24 3 42 10v14c0 10-8 17-18 21C14 41 6 34 6 24V10z',fill:'none',stroke:c,'stroke-width':3},sv);
+  if(i>=5)svg('path',{d:'M3 16 11 24M45 16 37 24',fill:'none',stroke:c,'stroke-width':3},sv);
+  const y=i>=3?30:34;for(let k=0;k<[1,2,3,2,3,3][i];k++)svg('polyline',{points:`12,${y-k*8+8} 24,${y-k*8} 36,${y-k*8+8}`,fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round'},sv);
+  if(i>=2)svg('text',{x:24,y:i>=3?16:12,'text-anchor':'middle','font-size':10,fill:c},sv,'★');
+}
+function calc(p){
+  const mine=logs.filter(l=>l.uid===p.id),by={},R={life:0,season:0,hist:[],pens:[],streak:0,best:0,miss:0,goals:0,q:0,ev:0,comeback:false,wins:0,last:'',t:{h:0,q:0,rev:0,mock:0},wk:{h:0,q:0,m:0,d:0}};
+  mine.forEach(l=>{const o=by[l.date]||(by[l.date]={h:0,q:0,rev:0,mock:0});o.h+=l.hours;o.q+=l.questions;o.rev+=l.rev?1:0;o.mock+=l.mock||0;R.q+=l.questions;
+    if(l.at){const hr=new Date(l.at).getHours();if(hr>=18&&hr<23)R.ev++}});
+  const dates=Object.keys(by).sort();if(!dates.length)return R;
+  const goal=p.goal||4,rest=p.rest==null?0:p.rest,brk=p.breakUntil||'',today=day(),sk=today.slice(0,7);
+  let streak=0,miss=0,s=0,wk={k:''},pw={k:'',t:0};R.last=dates[dates.length-1];
+  for(let d=dates[0];d<=today;d=addDays(d,1)){
+    const o=by[d]||{h:0,q:0,rev:0,mock:0},st=o.h>0,mon=addDays(d,-((dow(d)+6)%7));
+    if(wk.k!==mon)wk={k:mon,h:0,q:0,m:0,d:0,a:[0,0,0,0]};
+    const elig=dow(d)!==rest&&!(brk&&d<=brk),gain=[],add=(n,w)=>gain.push([n,w]);
+    if(st){if(miss>=3)R.comeback=true;streak++;miss=0;R.best=Math.max(R.best,streak)}else if(d<today&&elig){streak=0;miss++}
+    const h=Math.min(8,o.h),q=Math.min(100,o.q);
+    if(h)add(Math.round(h*100),`${+h.toFixed(1)} h studied`);
+    if(q>=10)add(Math.floor(q/10)*50,`${q} questions solved`);
+    if(o.h>=goal){add(300,'Daily goal complete');R.goals++}
+    if(st&&streak%7===0)add(500,'7-day streak');
+    let dm=0;
+    if(o.h>=2){add(200,'Mission: study 2 hours');dm++}
+    if(o.q>=30){add(150,'Mission: solve 30 questions');dm++}
+    if(o.rev){add(100,'Mission: revise a chapter');dm++}
+    if(st&&streak>=2){add(50,'Mission: keep the streak');dm++}
+    if(dm===4)add(300,'All daily missions');
+    wk.h+=o.h;wk.q+=o.q;wk.m+=Math.min(2,o.mock);if(st)wk.d++;
+    [[wk.h>=15,500,'Weekly: 15 hours'],[wk.q>=150,500,'Weekly: 150 questions'],[wk.m>=3,500,'Weekly: 3 mock tests'],[wk.d>=5,300,'Weekly: consistency']].forEach(([ok,n,w],i)=>{if(ok&&!wk.a[i]){wk.a[i]=1;add(n,w)}});
+    let tot=0;gain.forEach(([n,w])=>{const g=Math.min(n,1500-tot);if(g>0){tot+=g;R.hist.push({d,n:g,w})}});R.life+=tot;
+    let pen=0;
+    if(d<today&&!st&&elig){const amt=miss===2?100:miss===3?150:miss>3?50:0;if(pw.k!==mon)pw={k:mon,t:0};const a=Math.min(amt,400-pw.t);
+      if(a>0){pw.t+=a;pen=a;R.pens.push({d,n:-a,w:`Missed ${miss} study days in a row`})}}
+    if(d.slice(0,7)===sk)s=Math.max(0,s+tot-pen);
+    if(d===today){R.t=o;R.wk=wk}
+  }
+  duelsAll.forEach(c=>{if((c.from!==p.id&&c.to!==p.id)||c.week>=day(since()))return;const e=addDays(c.week,6),t=id=>sum(id,c.week,'hours',e),o=c.from===p.id?c.to:c.from;
+    if(t(p.id)>t(o)){R.wins++;R.life+=300;R.hist.push({d:e,n:300,w:'Won a squad challenge'});if(e.slice(0,7)===sk)s+=300}});
+  R.season=s;R.streak=streak;R.miss=miss;return R;
+}
+const sec=(p,t)=>{const x=el('section','',p,'card');el('h2',t,x);return x};
+const bar=(p,v)=>{const b=el('div','',p,'bar'),f=el('div','',b);f.style.width=Math.min(100,v)+'%'};
+const missionRow=(p,t,d,v,max,xp)=>{const r=el('div','',p,'row');r.style.display='block';const a=el('div','',r);a.style.cssText='display:flex;justify-content:space-between';
+  el('b',(v>=max?'✅ ':'')+t,a);el('span','+'+xp+' XP',a,v>=max?'lime':'muted');el('div',d+` (${+Math.min(v,max).toFixed(1)} / ${max})`,r,'muted');bar(r,v/max*100)};
+function gameRender(){
+  const R=X[me.uid]||calc({id:me.uid}),me2=people.find(p=>p.id===me.uid)||{},L=lvl(R.life),rk=rankOf(L),span=need(L+1)-need(L),tier=Math.floor(R.season/2500);
+  const all=[...R.hist,...R.pens].sort((a,b)=>b.d.localeCompare(a.d)),now=new Date(),left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate();
+  const idx=now.getFullYear()*12+now.getMonth()-(2026*12+11),sNum=Math.max(1,idx+1),sName=SEASONS[((idx%4)+4)%4];
+  const c=$('chip');c.textContent='';badge(c,L,28);el('span',`Lv ${L} ${rk[0]} · ${R.life} XP`,c);
+  if(prevXP!==null&&R.life>prevXP&&Date.now()-lastSave<8000)toast(`+${R.life-prevXP} XP ⚡`);prevXP=R.life;
+  const rw=$('rw');rw.textContent='';
+  let s=sec(rw,'Your progress'),f=el('div','',s,'flex');badge(f,L,64);let d=el('div','',f);d.style.flex='1';el('div',`Level ${L} · ${rk[0]}`,d,'big');
+  el('div',`${R.life-need(L)} / ${span} XP to level ${L+1} · Season XP ${R.season} · Lifetime XP ${R.life}`,d,'muted');bar(d,(R.life-need(L))/span*100);
+  s=sec(rw,'Recent XP');all.slice(0,8).forEach(e=>{const r=el('div','',s,'row');el('span',e.w,r);el('span',`${e.n>0?'+':''}${e.n} XP · ${e.d.slice(5)}`,r,e.n>0?'lime':'')});if(!all.length)el('div','Log a study session to earn XP.',s,'muted');
+  s=sec(rw,`Season ${String(sNum).padStart(2,'0')}: ${sName} (ends in ${left} days)`);el('div',`Free track. Every 2,500 season XP unlocks a tier. You are on tier ${tier}.`,s,'muted');
+  f=el('div','',s,'grid');for(let t=Math.max(1,tier-1);t<Math.max(1,tier-1)+7;t++){const x=el('div','',f,'tile '+(t<=tier?'on':'off'));el('div','Tier '+t,x);el('div',GIFTS[(t-1)%8],x);el('div',t<=tier?'✓ Unlocked':'🔒 '+t*2500+' XP',x,'muted')}
+  s=sec(rw,'Achievements');f=el('div','',s,'grid');[['🛡️','Unbreakable','7-day streak',R.best>=7],['🎯','Knowledge Hunter','1,000 questions',R.q>=1000],['🦉','Night Owl','10 evening sessions',R.ev>=10],['👑','Comeback King','Return after 3+ missed days',R.comeback],['💥','Goal Crusher','30 daily goals',R.goals>=30],['🤝','Squad Legend','10 challenges won',R.wins>=10]].forEach(([i,n,t,ok])=>{const x=el('div','',f,'tile '+(ok?'on':'off'));el('div',i+' '+n,x);el('div',t,x,'muted')});
+  s=sec(rw,'Rank tiers');f=el('div','',s,'grid');RANKS.forEach((r,i)=>{const x=el('div','',f,'tile'+(r===rk?' on':''));badge(x,r[1],40);el('div',r[0],x);el('div',i<5?`Lv ${r[1]}–${RANKS[i+1][1]-1}`:`Lv ${r[1]}+`,x,'muted')});
+  s=sec(rw,'Punishment system (XP decay)');el('div','Only season XP is reduced. Lifetime XP and badges are never removed.',s,'muted');
+  [['Missed 1 day','Warning only'],['Missed 2 days in a row','−100 season XP'],['Missed 3 days in a row','−150 season XP'],['Missed 4+ days','−50 season XP per day'],['Weekly cap','−400 season XP']].forEach(([a,b])=>{const r=el('div','',s,'row');el('span',a,r);el('span',b,r)});
+  el('div','Not counted: your weekly rest day, break or exam mode, and days before your first log. Season XP never goes below 0.',s,'muted');
+
+  const ms=$('ms');ms.textContent='';s=sec(ms,'Daily missions');
+  missionRow(s,'Study for 2 hours','Hours today',R.t.h,2,200);missionRow(s,'Solve 30 questions','Questions today',R.t.q,30,150);missionRow(s,'Revise 1 chapter','Tick it when logging',R.t.rev?1:0,1,100);missionRow(s,"Maintain today's streak",'Study today on a streak',R.streak>=2&&R.t.h>0?1:0,1,50);
+  s=sec(ms,'Weekly missions');missionRow(s,'Study 15 hours','Hours this week',R.wk.h,15,500);missionRow(s,'Solve 150 questions','Questions this week',R.wk.q,150,500);missionRow(s,'Take 3 mock tests','Mock tests this week',R.wk.m,3,500);missionRow(s,'Stay consistent','Study days this week',R.wk.d,5,300);
+  s=sec(ms,'Streak');el('div',`🔥 ${R.streak} days. A 7-day streak earns +500 XP. Your rest day never breaks it.`,s);
+
+  const fr=FRAMES[me2.frame||0]||FRAMES[0],pd=$('pdyn');pd.textContent='';
+  s=sec(pd,NAME());f=el('div','',s,'flex');const av=el('div',NAME()[0].toUpperCase(),f,'avatar');av.style.borderColor=fr[1];d=el('div','',f);d.style.flex='1';
+  el('div',`${rk[0]} · Level ${L}`,d,'lime');el('div',`XP ${R.life-need(L)} / ${span}`,d,'muted');bar(d,(R.life-need(L))/span*100);
+  const week7=all.filter(e=>e.d>=day(6)).reduce((a,e)=>a+e.n,0);
+  f=el('div','',pd,'grid');[['Streak',R.streak+' days'],['Study hours (week)',sum(me.uid,day(since()))+' h'],['Questions',sum(me.uid,day(since()),'questions')],['Season XP',R.season],['Lifetime XP',R.life],['XP change (7d)',(week7>0?'+':'')+week7]].forEach(([a,b])=>{const x=el('div','',f,'tile');el('div',a,x,'muted');el('b',b,x)});
+  const days=R.last?Math.round((new Date(day())-new Date(R.last))/864e5):0,lost=R.pens.filter(e=>e.d.slice(0,7)===day().slice(0,7)).reduce((a,e)=>a-e.n,0),nx=R.miss+1,np=nx===2?100:nx===3?150:nx>3?50:0;
+  s=sec(pd,'Inactivity status');s.className='card'+(R.miss>=2?' warn':'');
+  el('div',R.t.h>0?'Safe: you studied today ✅':R.miss===0?'Study today to stay safe.':R.miss===1?'Warning: you missed 1 day.':`XP decay active: ${R.miss} days missed.`,s);
+  el('div',`Days since last study: ${days}. Season XP lost this month: ${lost}. ${R.t.h>0?'':`If you miss today: ${np?'−'+np+' season XP':'warning only'}.`}`,s,'muted');
+  el('div','Recovery: log any study session today to reset the counter. Lifetime XP and badges are never touched.',s,'muted');
+  s=sec(pd,'Recent XP history');all.slice(0,6).forEach(e=>{const r=el('div','',s,'row');el('span',e.w,r);el('span',`${e.n>0?'+':''}${e.n} XP · ${e.d.slice(5)}`,r)});
+  if(!formInit&&me2.name){formInit=true;$('pname').value=me2.name;$('pgoal').value=me2.goal||4;$('prest').value=me2.rest==null?0:me2.rest;$('pbreak').value=me2.breakUntil||'';
+    FRAMES.forEach((x,i)=>{const o=el('option',x[0]+(x[2]?` (tier ${x[2]})`:''),$('pframe'));o.value=i});$('pframe').value=me2.frame||0}
+}
+$('psave').onclick=()=>{
+  const n=$('pname').value.trim().replace(/\s+/g,' '),fi=+$('pframe').value,tier=Math.floor((X[me.uid]||{season:0}).season/2500);
+  if(n.length<2||n.length>24)return toast('Name must be 2 to 24 characters');
+  if(FRAMES[fi][2]>tier)return toast('That frame is still locked');
+  db.collection('users').doc(me.uid).update({name:n,goal:Math.min(16,Math.max(1,+$('pgoal').value||4)),rest:+$('prest').value,breakUntil:$('pbreak').value,frame:fi}).then(()=>toast('Profile saved ✓')).catch(fail);
+};
+const base2=render;render=()=>{X={};people.forEach(p=>X[p.id]=calc(p));const m=people.find(p=>p.id===me.uid);
+  if(m&&m.goal&&document.activeElement!==$('goal'))$('goal').value=m.goal;base2();gameRender()};
+</script>
+</body>
+</html>
